@@ -1,0 +1,26 @@
+state/
+__pycache__/
+*.pyc
+*.session-journal
+tmp_dl/
+tmp_dl2/
+tmp_e2e/
+tmp_bench/
+tmp_bench_src/
+tgshelf_test_*
+random_*mb.bin
+bench_*mb.bin
+probe_*mb.bin
+
+# PyInstaller 产物（不是源码）
+dist/
+build/
+logs/
+.pytest_cache/
+
+# 运行时状态与本地产物（含个人 chat_id / 本机截图，不入库）
+bucket.json
+out/
+tools/qr_smoke.png
+tgshelf.py.corrupt-*
+*.corrupt-*

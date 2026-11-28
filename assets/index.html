@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TG网盘</title>
+<style>
+/*__APP_CSS__*/
+</style>
+</head>
+<body class="view-list transfers-open">
+
+<div id="app">
+
+  <!-- ============ 顶栏：面包屑 / 搜索 / 上传 / 新建文件夹 / 视图 / 账号 ============ -->
+  <header id="topbar">
+    <div class="brand"><span class="logo">TG</span><span class="brand-name">TG网盘</span></div>
+    <div class="crumbs" id="crumbs"></div>
+
+    <div class="top-right">
+      <div class="searchbox" id="searchbox">
+        <span class="ico">🔍</span>
+        <input id="search" type="text" placeholder="搜索我的文件" spellcheck="false">
+        <button class="clr" id="btn-search-clear" title="清空">×</button>
+      </div>
+      <button class="btn primary" id="btn-upload" title="上传文件（也可以把文件直接拖进窗口）">↑ 上传</button>
+      <button class="btn" id="btn-upload-dir" title="上传整个文件夹">上传文件夹</button>
+      <button class="btn" id="btn-newfolder" title="新建话题（Telegram 的「文件夹」）">＋ 新建文件夹</button>
+
+      <div id="viewswitch">
+        <button data-view="list" class="on" title="列表视图">☰</button>
+        <button data-view="grid" title="图标视图">▦</button>
+      </div>
+
+      <div id="account"></div>
+    </div>
+  </header>
+
+  <!-- ============ 左侧导航 ============ -->
+  <aside id="sidebar">
+    <div class="nav-group-title">文件</div>
+    <div class="nav-item on" data-section="files"><span class="ic">📁</span>我的文件<span class="cnt" id="cnt-files"></span></div>
+    <div class="nav-item" data-section="recent"><span class="ic">🕘</span>最近</div>
+    <div class="nav-item" data-section="starred"><span class="ic">★</span>收藏<span class="cnt" id="cnt-starred"></span></div>
+    <div class="nav-item" data-section="trash"><span class="ic">🗑</span>回收站<span class="cnt" id="cnt-trash"></span></div>
+    <div class="nav-sep"></div>
+    <div class="nav-item" data-section="transfers"><span class="ic">⇅</span>传输列表<span class="cnt" id="cnt-transfers"></span></div>
+    <div class="nav-item" data-section="settings"><span class="ic">⚙</span>设置</div>
+    <div id="storage">总文件 <b id="st-total">0</b><br>已用 <b id="st-size">0 B</b><br><span id="st-chat"></span></div>
+  </aside>
+
+  <!-- ============ 主区 ============ -->
+  <div id="body">
+    <main id="main">
+      <div id="toolbar">
+        <div class="sortgroup">排序
+          <button data-sort="name">名称</button>
+          <button data-sort="size">大小</button>
+          <button data-sort="date" class="on">修改时间</button>
+        </div>
+        <div id="counts"></div>
+        <div id="dirchips"></div>
+      </div>
+
+      <div id="listpane">
+        <table id="files-table">
+          <thead>
+            <tr>
+              <th class="col-name" data-sort="name">名称<span class="arrow"></span></th>
+              <th class="col-size" data-sort="size">大小<span class="arrow"></span></th>
+              <th class="col-date" data-sort="date">修改时间<span class="arrow"></span></th>
+              <th class="col-type">类型</th>
+              <th class="col-ops"></th>
+            </tr>
+          </thead>
+          <tbody id="files-body"></tbody>
+        </table>
+        <div id="grid-view"></div>
+        <div id="empty"><div class="big">🗂</div><div id="empty-text">这里还没有文件</div></div>
+      </div>
+
+      <div id="settings">
+        <h2>设置</h2>
+        <p class="sub">下载目录、视图、会话文件都在这里；改完立刻生效（写进 <code>state/</code>）。</p>
+        <div class="set-row"><div class="lbl">下载目录</div><div class="val" id="set-dest">-</div>
+          <div class="ops"><button class="btn small" id="btn-pick-dest">更改…</button>
+          <button class="btn small" id="btn-open-dest">打开</button></div></div>
+        <div class="set-row"><div class="lbl">默认视图</div><div class="val" id="set-view">-</div>
+          <div class="ops"><button class="btn small" data-view="list">列表</button>
+          <button class="btn small" data-view="grid">图标</button></div></div>
+        <div class="set-row"><div class="lbl">登录账号</div><div class="val" id="set-me">-</div>
+          <div class="ops"><button class="btn small" id="btn-logout">退出登录</button></div></div>
+        <div class="set-row"><div class="lbl">会话文件</div><div class="val" id="set-session">-</div>
+          <div class="ops"><button class="btn small" id="btn-refresh-settings">重新校验</button></div></div>
+        <div class="set-row"><div class="lbl">传输面板</div><div class="val">右上角 ⇅ / 左侧「传输列表」开关</div>
+          <div class="ops"><button class="btn small" id="btn-transfers-toggle2">开 / 关</button></div></div>
+      </div>
+    </main>
+
+    <!-- ============ 右侧传输面板 ============ -->
+    <aside id="transfers">
+      <div class="panel-head">传输列表 <button class="btn" id="btn-transfers-close" title="收起">›</button></div>
+      <div id="jobs"><div class="empty-mini">还没有传输任务<br>上传或下载后这里显示进度、速度、剩余时间</div></div>
+      <div class="panel-foot"><button class="btn small" id="btn-clear-finished">清除已完成</button></div>
+    </aside>
+  </div>
+
+  <!-- ============ 状态栏 ============ -->
+  <footer id="statusbar">
+    <span id="status-text">正在启动…</span>
+    <span id="status-right">
+      <span id="prog-wrap"><i id="prog-bar"></i></span>
+      <span id="st-speed"></span>
+    </span>
+  </footer>
+</div>
+
+<div id="ctxmenu"></div>
+<div id="modal"><div class="modal-box" id="modal-box"></div></div>
+<div id="toast"></div>
+<div id="dropzone"><div class="tip">松手即上传到当前目录</div></div>
+
+<script>
+//__APP_JS__
+</script>
+</body>
+</html>
